@@ -11,7 +11,9 @@ object GilbertCurve {
 
     private val cache = mutableMapOf<Pair<Int, Int>, IntArray>()
 
-    fun clearCache() { cache.clear() }\n\n    fun getCurve(width: Int, height: Int): IntArray {
+    fun clearCache() { cache.clear() }
+
+    fun getCurve(width: Int, height: Int): IntArray {
         val key = width to height
         cache[key]?.let { return it }
         val curve = generate(width, height)
