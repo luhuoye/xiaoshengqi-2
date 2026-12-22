@@ -31,7 +31,7 @@ class MainActivity : AppCompatActivity() {
     private val pick = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) begin(uris.distinct().map { u -> ImageItem(u, DocumentFile.fromSingleUri(this,u)?.name ?: "image") })
     }
-    private val tree = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private val tree: androidx.activity.result.ActivityResultLauncher<Uri?> = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (_: Exception) { }
             if (uri !in folders) folders.add(uri)
