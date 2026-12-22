@@ -31,7 +31,9 @@ class MainActivity : AppCompatActivity() {
     private val pick = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) begin(uris.distinct().map { u -> ImageItem(u, DocumentFile.fromSingleUri(this,u)?.name ?: "image") })
     }
-    private val tree: androidx.activity.result.ActivityResultLauncher<Uri?> = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    private lateinit var tree: androidx.activity.result.ActivityResultLauncher<Uri?>
+    private fun registerTreePicker() {
+        tree = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } catch (_: Exception) { }
             if (uri !in folders) folders.add(uri)
@@ -41,11 +43,13 @@ class MainActivity : AppCompatActivity() {
                 .setNegativeButton("取消") { _, _ -> folders.clear() }.show()
         }
     }
+    }
     private val destination = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) saveResults(3, uri)
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        registerTreePicker()
         b = ActivityMainBinding.inflate(layoutInflater); setContentView(b.root)
         adapter = ImageAdapter(items) { preview(it) }
         b.recyclerView.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
